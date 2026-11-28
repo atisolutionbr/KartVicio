@@ -20,6 +20,7 @@ import {
   Layers
 } from "lucide-react";
 import EvolucaoPontosChart from "../components/relatorios/EvolucaoPontosChart";
+import MediaEtapas from "../components/relatorios/MediaEtapas";
 import MediasRelatorios from "../components/relatorios/MediasRelatorios";
 import FiltroEtapaCategoria from "../components/relatorios/FiltroEtapaCategoria";
 import PontuacaoEtapaEtapa from "../components/relatorios/PontuacaoEtapaEtapa";
@@ -513,6 +514,9 @@ export default function RelatoriosPage({ userPermissions }) {
             </CardContent>
           </Card>
         </div>
+
+        <MediaEtapas key={JSON.stringify([campeonatoId, anoFiltro, categoriaFiltro])}
+          campeonatoId={campeonatoId} resultados={resultadosVisiveis} etapas={etapas} />
 
         {/* Pontuação Etapa por Etapa */}
         <PontuacaoEtapaEtapa

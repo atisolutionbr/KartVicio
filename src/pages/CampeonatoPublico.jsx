@@ -10,6 +10,7 @@ import CampeonatoCard from "@/components/campeonato-publico/CampeonatoCard";
 import CampeonatoLogo from "@/components/campeonatos/CampeonatoLogo";
 import RankingResumoTable from "@/components/campeonato-publico/RankingResumoTable";
 import RankingDetalhadoTable from "@/components/campeonato-publico/RankingDetalhadoTable";
+import { formatarPosicaoChegada } from "@/utils/posicaoChegada";
 import RankingDescarteTable from "@/components/campeonato-publico/RankingDescarteTable";
 import { calcularRankingComDescarte } from "@/utils/descarte";
 import { carregarDadosRanking, recalcularResultados } from "@/utils/rankingCalc";
@@ -202,11 +203,24 @@ export default function CampeonatoPublicoPage({ userPermissions }) {
   const { exportToPdf, exporting } = usePdfExport();
   const { exportToExcel } = useExcelExport();
 
-  const gerarLinhasExport = () => (visao === "descarte" ? rankingDescarte : rankingCalculado).map(item => ({
-    "Posição": item.posicao,
-    "Piloto": item.piloto,
-    "Pontos": item.pontos_totais.toFixed(1)
-  }));
+  const gerarLinhasExport = () => {
+    if (visao === "detalhado") {
+      const numeros = [...new Set(etapas.map(etapa => etapa.numero_etapa))];
+      return rankingCalculado.map(item => ({
+        Piloto: item.piloto,
+        ...Object.fromEntries(numeros.map(numero => {
+          const resultado = etapas.filter(etapa => etapa.numero_etapa === numero)
+            .map(etapa => item.porEtapa?.[etapa.id]).find(Boolean);
+          return [`${numero}ª Etapa`, formatarPosicaoChegada(resultado)];
+        })),
+      }));
+    }
+    return (visao === "descarte" ? rankingDescarte : rankingCalculado).map(item => ({
+      "Posição": item.posicao,
+      "Piloto": item.piloto,
+      "Pontos": item.pontos_totais.toFixed(1)
+    }));
+  };
 
   const campeonatosFiltrados = campeonatos.filter(c => c.nome.toLowerCase().includes(busca.toLowerCase()));
 
