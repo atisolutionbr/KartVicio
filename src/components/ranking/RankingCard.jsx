@@ -148,6 +148,7 @@ export default function RankingCard({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-extrabold text-lg leading-tight text-gray-900 line-clamp-2">{item.piloto}</div>
+                  {mostrarPenalidade && item.pontos_penalidades > 0 && <div className="text-xs font-semibold text-red-700 mt-1">−{item.pontos_penalidades} pts em penalidades (já descontados)</div>}
                   <div className="flex items-center gap-1.5 mt-1.5">
                     {catInfo && temCategorias && (
                       <span className="inline-block px-2 py-0.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: catInfo.cor }}>
@@ -171,7 +172,7 @@ export default function RankingCard({
                 <div className="flex-shrink-0 text-right">
                   <div className="inline-flex flex-col items-end rounded-xl px-3 py-1.5" style={{ background: "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" }}>
                     <span className="font-extrabold text-3xl leading-none text-gray-900">{item.pontos_totais}</span>
-                    <span className="text-[11px] font-bold text-gray-800/80 mt-0.5">pts</span>
+                    <span className="text-[11px] font-bold text-gray-800/80 mt-0.5">pts líquidos</span>
                   </div>
                   {mostrarEtapas && (
                     <div className="text-xs text-gray-500 mt-1 font-semibold">{item.etapas_disputadas} etapas</div>
@@ -197,7 +198,7 @@ export default function RankingCard({
                 <TableHead className="font-bold text-gray-700 p-3">Piloto</TableHead>
                 {mostrarPenalidade && <TableHead className="font-bold text-gray-700 text-center p-3 hidden sm:table-cell">Pen.</TableHead>}
                 <TableHead className="font-bold text-gray-700 text-center p-3 hidden md:table-cell">MV</TableHead>
-                <TableHead className="font-bold text-gray-700 text-center p-3">Pts</TableHead>
+                <TableHead className="font-bold text-gray-700 text-center p-3">Pts líquidos</TableHead>
                 {etapas.length > 0 && (
                   <TableHead className="font-bold text-gray-700 text-center p-3 hidden lg:table-cell">Últimas Etapas</TableHead>
                 )}

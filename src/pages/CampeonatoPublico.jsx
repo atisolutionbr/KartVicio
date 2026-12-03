@@ -180,7 +180,8 @@ export default function CampeonatoPublicoPage({ userPermissions }) {
       while (recentes.length < 4) recentes.unshift(null);
       const porEtapa = {};
       resPiloto.forEach(r => { porEtapa[r.etapa_id] = r; });
-      return { piloto, pontos_totais, recentes, porEtapa };
+      const pontos_penalidades = resPiloto.reduce((s, r) => s + Math.abs(Number(r.pontos_penalidade) || 0), 0);
+      return { piloto, pontos_totais, pontos_penalidades, recentes, porEtapa };
     });
 
     return ranking

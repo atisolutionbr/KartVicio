@@ -50,6 +50,7 @@ export default function RankingDescarteTable({ ranking, etapas, campeonato, temC
                 <span className="font-extrabold text-xl text-gray-900 w-10 text-center">{item.posicao}º</span>
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-base text-gray-900 truncate">{item.piloto}</div>
+                  {item.pontos_penalidades > 0 && <div className="text-xs font-semibold text-red-700 mt-1">−{item.pontos_penalidades} pts em penalidades (já descontados)</div>}
                   {cat && (
                     <span className="inline-block px-2 py-0.5 rounded-full text-white text-xs font-bold mt-1" style={{ backgroundColor: cat.cor }}>
                       {cat.nome}
@@ -95,7 +96,7 @@ export default function RankingDescarteTable({ ranking, etapas, campeonato, temC
               {temCategorias && <TableHead className="font-bold text-center">Cat</TableHead>}
               <TableHead className="font-bold text-center">Descartada</TableHead>
               <TableHead className="font-bold text-center hidden md:table-cell">Melhor Volta</TableHead>
-              <TableHead className="font-bold text-center">Pontos</TableHead>
+              <TableHead className="font-bold text-center">Pontos líquidos</TableHead>
               <TableHead className="font-bold text-center">Etapas</TableHead>
             </TableRow>
           </TableHeader>
@@ -150,6 +151,7 @@ export default function RankingDescarteTable({ ranking, etapas, campeonato, temC
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge className="bg-green-100 text-green-800 font-bold text-base px-3 py-1">{item.pontos_totais} pts</Badge>
+                    {item.pontos_penalidades > 0 && <div className="text-xs font-semibold text-red-700 mt-1">−{item.pontos_penalidades} pts em penalidades (já descontados)</div>}
                   </TableCell>
                   <TableCell className="text-center font-semibold">{item.etapas_disputadas}</TableCell>
                 </TableRow>
