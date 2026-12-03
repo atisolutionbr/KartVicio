@@ -26,7 +26,7 @@ const entities=new Proxy({},{get:(_,entity)=>{
  return {list:(...args)=>call('list',options(...args)),filter:(query,...args)=>call('filter',{query,...options(...args)}),
  get:id=>call('get',{id}),count:query=>call('count',{query}),aggregate:spec=>call('aggregate',spec),
  create:data=>call('create',{data}),update:(id,data)=>call('update',{id,data}),delete:id=>call('delete',{id}),
- updateMany:(query,data)=>call('updateMany',{query,data}),bulkCreate:records=>call('bulkCreate',{records}),
+ updateMany:(query,data)=>call('updateMany',{query,data}),bulkCreate:records=>call('bulkCreate',{records}),bulkUpdate:records=>call('bulkUpdate',{records}),
  upsert:(records,{key})=>call('upsert',{records,key}),subscribe:cb=>subscribe(entity,cb)};
 }});
 const auth={me:()=>request('/api/auth/me',undefined,'GET'),login:()=>{window.location.href='/login';},redirectToLogin:()=>{window.location.href='/login';},

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Penalidade, Etapa, ResultadoEtapa } from "@/entities/all";
-import { carregarDadosRanking, computarPontos } from '@/utils/rankingCalc';
+import { Penalidade, Etapa } from "@/entities/all";
 import { carregarNomesVinculados } from '@/components/pilotos/vinculosPilotos';
 import { base44 } from "@/api/base44Client";
 import CampeonatoSelector from "@/components/campeonatos/CampeonatoSelector";
@@ -119,18 +118,6 @@ export default function PenalidadesPage({ userPermissions }) {
     !!campeonatoId && !!anoFiltro
   );
 
-  const recalcularResultados = async (etapaId, pilotoNome) => {
-    const [page, etapa, dados] = await Promise.all([
-      ResultadoEtapa.filter({ campeonato_id: campeonatoId, etapa_id: etapaId, piloto_nome: pilotoNome }, { limit: 50 }),
-      Etapa.get(etapaId), carregarDadosRanking(campeonatoId),
-    ]);
-    if (!page.items.length) return;
-    await ResultadoEtapa.bulkUpdate(page.items.map(resultado => ({
-      id: resultado.id,
-      ...computarPontos(resultado, etapa, dados.tabelaMap, dados.penalidadesPorChave),
-    })));
-  };
-
   const handleSubmit = async (penalidadeData) => {
     if (submitLock.current) return;
     submitLock.current = true;
@@ -142,10 +129,6 @@ export default function PenalidadesPage({ userPermissions }) {
         await Penalidade.update(editingPenalidade.id, penalidadeData);
       } else {
         await Penalidade.create({ ...penalidadeData, campeonato_id: campeonatoId });
-      }
-      await recalcularResultados(penalidadeData.etapa_id, penalidadeData.piloto_nome);
-      if (editingPenalidade && (editingPenalidade.etapa_id !== penalidadeData.etapa_id || editingPenalidade.piloto_nome !== penalidadeData.piloto_nome)) {
-        await recalcularResultados(editingPenalidade.etapa_id, editingPenalidade.piloto_nome);
       }
       setShowForm(false);
       setEditingPenalidade(null);
@@ -165,10 +148,7 @@ export default function PenalidadesPage({ userPermissions }) {
 
   const handleDelete = async (penalidade) => {
     try {
-      // Guarda dados antes de excluir para recalcular depois
-      const { etapa_id, piloto_nome } = penalidade;
       await Penalidade.delete(penalidade.id);
-      await recalcularResultados(etapa_id, piloto_nome);
       await loadData();
     } catch (error) {
       console.error("Erro ao excluir penalidade:", error);

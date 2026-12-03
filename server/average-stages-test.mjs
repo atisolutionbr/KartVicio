@@ -6,7 +6,7 @@ const resultados = [
   resultado('Ana', 'e1', 25, 1), resultado('Ana', 'e2', 15, 3),
   resultado('Bia', 'e1', 20, 2), resultado('Bia', 'e2', 20, 2),
   resultado('Caio', 'e1', 100, 1),
-  resultado('Davi', 'e1', 40, 1), resultado('Davi', 'e2', 99, 1, { status: 'DQ' }),
+  resultado('Davi', 'e1', 40, 1), resultado('Davi', 'e2', 0, 1, { status: 'DQ' }),
   resultado('Eva', 'e1', 0, 8), resultado('Eva', 'e2', -4, 9),
   resultado('Fábio', 'e1', 30, 2), resultado('Fábio', 'e2', 40, 1, { descartado: true }),
   resultado('Ana', 'outra', 1000, 1),

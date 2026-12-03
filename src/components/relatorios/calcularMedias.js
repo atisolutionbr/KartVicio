@@ -38,7 +38,6 @@ export function calcularMedias(resultados, etapas, criterio) {
       let valor = typeof bruto === "number" || (typeof bruto === "string" && bruto.trim())
         ? Number(bruto) : NaN;
       const semColocacao = ["NC", "DQ"].includes(resultado?.status);
-      if (semColocacao && criterio === "pontos") valor = 0;
       if (criterio === "posicao" && (semColocacao || !Number.isInteger(valor) || valor < 1)) valor = NaN;
       return valor;
     });

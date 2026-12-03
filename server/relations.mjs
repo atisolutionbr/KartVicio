@@ -33,6 +33,10 @@ export async function validateRelations(db,entity,row,old){
   const active=await db.query("SELECT 1 FROM kartvicio.records WHERE entity='InscricaoPiloto' AND data->>'piloto_nome'=$1 AND data->>'campeonato_id'=$2 AND COALESCE((data->>'ativo')::boolean,true)",[row.piloto_nome,row.campeonato_id]);
   if(!active.rowCount)throw Error('Vincule o piloto ao campeonato antes de lançar o resultado.');
  }
+ if(entity==='ResultadoEtapa'){
+  const duplicate=await db.query("SELECT 1 FROM kartvicio.records WHERE entity='ResultadoEtapa' AND id<>$1 AND data->>'etapa_id'=$2 AND lower(trim(data->>'piloto_nome'))=$3",[row.id,row.etapa_id,relationKey(row.piloto_nome)]);
+  if(duplicate.rowCount)throw Object.assign(Error('Este piloto já possui resultado nesta etapa. Edite o lançamento existente.'),{status:409});
+ }
  if(entity!=='Piloto')return [];
  row.nome=String(row.nome||'').trim();if(!row.nome)throw Error('Nome do piloto obrigatório.');
  const duplicate=(await db.query("SELECT 1 FROM kartvicio.records WHERE entity='Piloto' AND id<>$1 AND lower(trim(data->>'nome'))=$2",[row.id,relationKey(row.nome)])).rowCount;

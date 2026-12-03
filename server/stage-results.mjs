@@ -1,5 +1,6 @@
 import {lockRelations} from './relations.mjs';
 import crypto from 'node:crypto';
+import {recalcularPontuacoes} from './scoring.mjs';
 import {timeMilliseconds} from '../src/utils/resultText.mjs';
 export function installStageResults(app,pool,{assertWrite,broadcast}) {
  app.post('/api/results/stage/:action',async(req,res)=>{
@@ -53,6 +54,7 @@ export function installStageResults(app,pool,{assertWrite,broadcast}) {
    }
    const id=crypto.randomUUID();
    await db.query("INSERT INTO kartvicio.records VALUES('LogAlteracao',$1,$2)",[id,{id,operacao:action==='delete'?'excluir_etapa':'importar_resultados',campeonato_id:etapa.campeonato_id,etapa_id,usuario_email:req.user.email,usuario_nome:req.user.full_name,descricao:`${action}: ${count} resultados`,created_date:new Date().toISOString()}]);
+   if(action==='import')await recalcularPontuacoes(db);
    await db.query('COMMIT');broadcast(etapa);res.json({count});
   }catch(error){await db.query('ROLLBACK');throw error;}finally{db.release();}
  });

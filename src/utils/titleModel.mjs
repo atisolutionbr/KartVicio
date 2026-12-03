@@ -1,3 +1,4 @@
+import {pontosParticipacao} from './scoring.mjs';
 // Pure, deterministic model shared by the worker and regression tests.
 const sum=a=>a.reduce((s,x)=>s+x.points,0);
 export function totalPoints(history,totalStages,drops=0){
@@ -40,7 +41,8 @@ export function prepareTitleModel({championship,stages,results,registrations,tab
   // Shrink observed strength and attendance towards a neutral prior.
   const strength=(regular.reduce((s,r)=>s+Math.max(0,1-(r.position-1)/Math.max(names.length,1)),0)+2)/(regular.length+4);
   const attendance=(regular.length+3)/(completed.length+4);
-  return {name,history,strength:Math.exp(4*strength),attendance:Math.min(.98,Math.max(.15,attendance)),current:totalPoints(history,completed.length,drops),...bounds(history,completed.length+pending.length,maxFuture,drops)};
+  const future = maxFuture.map(value=>value+pontosParticipacao({piloto_nome:name,posicao:1}));
+  return {name,history,maxFuture:future,strength:Math.exp(4*strength),attendance:Math.min(.98,Math.max(.15,attendance)),current:totalPoints(history,completed.length,drops),...bounds(history,completed.length+pending.length,future,drops)};
  });
  return {pilots,pending,completed:completed.length,points,bonus,extra,drops,maxFuture,provisional:completed.filter(e=>!e.finalizada).length,missing,duplicateCount:valid.length-pilots.reduce((s,p)=>s+p.history.length,0)};
 }
@@ -56,13 +58,13 @@ export function simulateTitle(model,{iterations=6000,seed=174241,onProgress}={})
   for(let stage=0;stage<pending.length;stage++){
    const order=pilots.map((p,i)=>({i,key:-Math.log(Math.max(rnd(),1e-12))/p.strength,active:rnd()<p.attendance})).filter(p=>p.active).sort((a,b)=>a.key-b.key);
    const finish=Array(n).fill(null),earned=Array(n).fill(0),fastest=order.length?order[Math.floor(rnd()*order.length)].i:-1;
-   order.forEach(({i},rank)=>{finish[i]=rank+1;history[i].push({points:(points[rank+1]||0)*(pending[stage].dobrar_pontos?2:1)+(i===fastest?bonus:0)+(extra?(rnd()<.5?extra:0):0),penalty:false});});
+   order.forEach(({i},rank)=>{finish[i]=rank+1;history[i].push({points:(points[rank+1]||0)*(pending[stage].dobrar_pontos?2:1)+(i===fastest?bonus:0)+(extra?(rnd()<.5?extra:0):0)+pontosParticipacao({piloto_nome:pilots[i].name,posicao:rank+1}),penalty:false});});
    for(let i=0;i<n;i++)if(finish[i])earned[i]=history[i].at(-1).points;
    path.push(finish);earnedPath.push(earned);
    // Find a concrete prefix that guarantees a strictly higher final score.
    for(let i=0;run<200&&i<n;i++)if(earliest[i]===null||stage<earliest[i]){
-    const own=bounds(history[i],total,maxFuture.slice(stage+1),drops).lower;
-    if(history.every((h,j)=>i===j||own>bounds(h,total,maxFuture.slice(stage+1),drops).upper+1e-8)){
+    const own=bounds(history[i],total,pilots[i].maxFuture.slice(stage+1),drops).lower;
+    if(history.every((h,j)=>i===j||own>bounds(h,total,pilots[j].maxFuture.slice(stage+1),drops).upper+1e-8)){
      earliest[i]=stage;firstPaths[i]={through:stage,finishes:path.map(a=>[...a]),earned:earnedPath.map(a=>[...a])};
     }
    }
@@ -90,12 +92,12 @@ export function planTitlePositions(model,pilotIndex,{position=1,fastest=false}={
   const opponents=pilots.map(p=>[...p.history]);
   for(let stage=0;stage<=through;stage++){
    const multiplier=pending[stage].dobrar_pontos?2:1;
-   own.push({points:(points[pos]||0)*multiplier+(fastest?bonus:0),penalty:false});
+   own.push({points:(points[pos]||0)*multiplier+(fastest?bonus:0)+pontosParticipacao({piloto_nome:pilots[pilotIndex].name,posicao:pos}),penalty:false});
    const rivalBase=Math.max(0,...Array.from({length:pilots.length},(_,i)=>i+1).filter(p=>p!==pos).map(p=>points[p]||0));
-   for(let i=0;i<pilots.length;i++)if(i!==pilotIndex)opponents[i].push({points:rivalBase*multiplier+(fastest?0:bonus)+extra,penalty:false});
+   for(let i=0;i<pilots.length;i++)if(i!==pilotIndex)opponents[i].push({points:rivalBase*multiplier+(fastest?0:bonus)+extra+pontosParticipacao({piloto_nome:pilots[i].name,posicao:1}),penalty:false});
   }
-  const floor=bounds(own,total,maxFuture.slice(through+1),drops).lower;
-  const rivals=opponents.map((h,i)=>i===pilotIndex?-Infinity:bounds(h,total,maxFuture.slice(through+1),drops).upper);
+  const floor=bounds(own,total,pilots[pilotIndex].maxFuture.slice(through+1),drops).lower;
+  const rivals=opponents.map((h,i)=>i===pilotIndex?-Infinity:bounds(h,total,pilots[i].maxFuture.slice(through+1),drops).upper);
   const rivalCeiling=pilots.length===1?0:Math.max(...rivals);
   return {floor,rivalCeiling,guaranteed:pilots.length===1||floor>rivalCeiling+1e-8};
  };

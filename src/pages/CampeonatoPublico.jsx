@@ -109,7 +109,7 @@ export default function CampeonatoPublicoPage({ userPermissions }) {
     setEtapasTodas(etapasAno);
     setAnosDisponiveis(anos);
     if (!anoFiltro) setAnoFiltro(ano);
-    setBase({ etapasAno, penalidadesPorChave, tabelaMap });
+    setBase({ etapasAno, penalidadesPorChave, tabelaMap, version });
   }, [selecionado, anoFiltro]);
 
   // Resultados carregados uma única vez por campeonato/ano (sem filtro de
@@ -119,7 +119,7 @@ export default function CampeonatoPublicoPage({ userPermissions }) {
   const carregarResultados = useCallback(async () => {
     if (!selecionado || !base) return;
     const resultadosData = await carregarResultadosRanking(selecionado.id, base.etapasAno, {});
-    setResultadosTodas(recalcularResultados(resultadosData, base.etapasAno, base.penalidadesPorChave, base.tabelaMap));
+    if (base.version === loadVersion.current) setResultadosTodas(recalcularResultados(resultadosData, base.etapasAno, base.penalidadesPorChave, base.tabelaMap));
   }, [selecionado, base]);
 
   useEffect(() => { setLoading(true); carregarBase(); }, [carregarBase]);
@@ -133,8 +133,8 @@ export default function CampeonatoPublicoPage({ userPermissions }) {
 
   // Subscrições separadas: mudanças estruturais recarregam a base; mudanças de
   // resultado/penalidade recarregam só os resultados.
-  useEntitySubscriptions(carregarBase, ['Etapa', 'TabelaPontos', 'TabelaPontosCampeonato'], !!selecionado);
-  useEntitySubscriptions(carregarResultados, ['ResultadoEtapa', 'Penalidade'], !!selecionado && !!base);
+  useEntitySubscriptions(carregarBase, ['Etapa', 'TabelaPontos', 'TabelaPontosCampeonato', 'Penalidade'], !!selecionado);
+  useEntitySubscriptions(carregarResultados, ['ResultadoEtapa'], !!selecionado && !!base);
 
   const categorias = selecionado?.categorias || [];
 

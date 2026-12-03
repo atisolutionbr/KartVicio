@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { matches, pageRows, aggregateRows } from './query.mjs';
 import {installPilotLifecycle} from './pilot-lifecycle.mjs';
 import {lockRelations,validateRelations} from './relations.mjs';
+import {recalcularPontuacoes,consolidarDuplicados} from './scoring.mjs';
 import {installStageResults} from './stage-results.mjs';
 import { installOAuth } from './oauth.mjs';
 import { origin, secureCookies, database } from './config.mjs';
@@ -30,6 +31,15 @@ if (!migrated.rowCount) {
     await db.query('COMMIT');
   } catch(e) { await db.query('ROLLBACK'); throw e; } finally { db.release(); }
 }
+const scoringDb = await pool.connect();
+try {
+  await scoringDb.query('BEGIN');
+  await lockRelations(scoringDb);
+  await consolidarDuplicados(scoringDb);
+  await recalcularPontuacoes(scoringDb);
+  await scoringDb.query('COMMIT');
+} catch (error) { await scoringDb.query('ROLLBACK'); throw error; }
+finally { scoringDb.release(); }
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 function passwordHash(value, salt=crypto.randomBytes(16).toString('hex')) { return salt+':'+crypto.scryptSync(value,salt,64).toString('hex'); }
 function verifyPassword(value, saved) { if(!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(saved||''))return false;const [salt] = saved.split(':'); const actual = passwordHash(value,salt); return crypto.timingSafeEqual(Buffer.from(actual),Buffer.from(saved)); }
@@ -161,6 +171,7 @@ app.post('/api/entities/:entity/:action',async(req,res)=>{
         if(schema.enum&&!schema.enum.includes(row[key]))throw new Error(`Valor inválido: ${key}`);
         if(schema.type==='number'&&(typeof row[key]!=='number'||!Number.isFinite(row[key])))throw new Error(`Número inválido: ${key}`);
       }
+      if(entity==='Penalidade')row.pontos_penalidade=Math.abs(row.pontos_penalidade || 0);
       await db.query('INSERT INTO kartvicio.records VALUES($1,$2,$3) ON CONFLICT(entity,id) DO UPDATE SET data=excluded.data',[entity,row.id,row]);
       if(old)rows.splice(rows.indexOf(old),1,row);else rows.push(row);
       events.push({type:old?'update':'create',id:row.id,data:row});return row;
@@ -176,10 +187,22 @@ app.post('/api/entities/:entity/:action',async(req,res)=>{
       await db.query('DELETE FROM kartvicio.records WHERE entity=$1 AND id=$2',[entity,body.id]);result={id:body.id};events.push({type:'delete',id:body.id,data:old});
     } else if(action==='updateMany') {
       let count=0;for(const row of [...rows].filter(r=>matches(r,body.query))) {await save(body.data.$set||body.data,row.id);count++;}result={modified_count:count,has_more:false};
+    } else if(action==='bulkUpdate') {
+      if(!Array.isArray(body.records)||body.records.length>1000||body.records.some(row=>!row?.id))throw new Error('Lote de atualização inválido');
+      result=[];
+      for(const data of body.records)result.push(await save(data,data.id));
     } else if(action==='upsert'||action==='bulkCreate') {
       result=[];if(!Array.isArray(body.records)||body.records.length>1000)throw new Error('Lote inválido');
       for(const data of body.records) {const old=action==='upsert'?rows.find(r=>body.key.every(k=>r[k]===data[k])):null;result.push(await save(data,old?.id));}
     } else throw new Error('Operação não suportada');
+    if(['ResultadoEtapa','Penalidade','TabelaPontos','TabelaPontosCampeonato','Etapa','Piloto'].includes(entity)) {
+      const changed=await recalcularPontuacoes(db);
+      if(changed.length)relatedChanges.push('ResultadoEtapa');
+      if(entity==='ResultadoEtapa') {
+        const updated=new Map(changed.map(row=>[row.id,row.data]));
+        for(const event of events)if(event.type!=='delete'&&updated.has(event.id))Object.assign(event.data,updated.get(event.id));
+      }
+    }
     await db.query('COMMIT');
     if(relatedChanges.length)invalidate(relatedChanges);
     if(entity==='Usuario')for(const client of subscribers)client.res.end();

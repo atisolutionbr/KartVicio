@@ -80,7 +80,7 @@ export default function MediaEtapas({ campeonatoId, etapas, resultados }) {
               </select>
             </label>
             <p className="text-sm text-slate-600">{pontos
-              ? "Média dos pontos recalculados pela tabela vigente, com bônus e penalidades, nas etapas escolhidas. Todos os resultados selecionados são considerados antes dos descartes. NC e DQ valem zero."
+              ? "Média dos pontos recalculados pela tabela vigente, com bônus e penalidades, nas etapas escolhidas. Todos os resultados selecionados são considerados antes dos descartes."
               : "Média das posições de chegada nas etapas escolhidas. A menor média lidera. NC, DQ e posições ausentes impedem a classificação nesta comparação."}
               {" "}Participam do ranking os pilotos com resultado válido em todas as etapas selecionadas. A soma é dividida pela quantidade de etapas escolhidas.
             </p>

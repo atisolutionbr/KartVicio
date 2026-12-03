@@ -8,7 +8,7 @@ export default async function carregarResultadosRanking(campeonatoId, etapas, fi
   const consultar = async (ids) => {
     const result = await base44.entities.ResultadoEtapa.aggregate({
       query: { campeonato_id: campeonatoId, etapa_id: { $in: ids }, descartado: { $ne: true }, ...filtros },
-      groupBy: ['piloto_nome', 'etapa_id', 'categoria', 'status'],
+      groupBy: ['piloto_nome', 'piloto_id', 'etapa_id', 'categoria', 'status'],
       max: campos,
       limit: 1000,
     });
@@ -18,7 +18,7 @@ export default async function carregarResultadosRanking(campeonatoId, etapas, fi
       return [...await consultar(ids.slice(0, half)), ...await consultar(ids.slice(half))];
     }
     return result.rows.map(row => ({
-      piloto_nome: row.piloto_nome, etapa_id: row.etapa_id,
+      piloto_nome: row.piloto_nome, piloto_id: row.piloto_id, etapa_id: row.etapa_id,
       categoria: row.categoria || '', status: row.status || 'regular',
       descartado: false,
       ...Object.fromEntries(campos.map(campo => [campo, Number(row[`max_${campo}`]) || 0])),

@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {projectSimulation} from '../src/utils/simulatorModel.mjs';
-const source=fs.readFileSync('src/utils/rankingCalc.js','utf8').replace(/import .*?;\r?\n/,'');
-const {computarPontos:compute}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+import {computarPontos as compute} from '../src/utils/scoring.mjs';
 const stages=[{id:'r1',finalizada:true},{id:'r2',finalizada:true},{id:'future',numero_etapa:3},{id:'double',numero_etapa:4,dobrar_pontos:true},{id:'partial',numero_etapa:5}];
 const results=[{piloto_nome:'Alfa',etapa_id:'r1',pontos_totais:25},{piloto_nome:'Alfa',etapa_id:'r2',pontos_totais:10},{piloto_nome:'Beta',etapa_id:'r1',pontos_totais:20},{piloto_nome:'Beta',etapa_id:'r2',pontos_totais:20}];
 const args={results,stages,pilots:['Alfa','Beta','Zero'],table:{1:{pontos:25},2:{pontos:20}},compute,discardCount:1,recordedStages:['r1','r2','partial']};

@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {resolveIdentity} from './identity-policy.mjs';
 import {calcularDescartesPiloto,calcularRankingComDescarte} from '../src/utils/descarte.js';
-const source=fs.readFileSync('src/utils/rankingCalc.js','utf8').replace(/import .*?;\r?\n/,'');
-const {computarPontos}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+import {computarPontos} from '../src/utils/scoring.mjs';
 const owner='owner@example.com',user='driver@gmail.com';
 const payload={email:user,email_verified:true,sub:'driver'};
 assert.equal(resolveIdentity('google',payload,{email:owner}),user,'old admin binding must not win');
