@@ -60,20 +60,20 @@ export default function RankingCard({
         className="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 flex-wrap"
         style={{ background: "linear-gradient(135deg, #0a1628 0%, #1e3a5c 100%)" }}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-1 items-center gap-3 min-w-0">
           <img
             src={logoUrl || LOGO_URL}
             alt="Logo"
             className="w-10 h-10 rounded-lg object-cover flex-shrink-0 border border-yellow-400/40"
           />
           <div className="min-w-0">
-            <h2 className="text-white font-bold text-base sm:text-lg truncate">{titulo || "Ranking"}</h2>
+            <h2 className="text-white font-bold text-base sm:text-lg break-words">{titulo || "Ranking"}</h2>
             <p className="text-blue-300 text-xs">{ranking.length} pilotos</p>
           </div>
         </div>
         {onExport && (
           <Button
-            onClick={onExport}
+            aria-label="Exportar ranking em PDF" onClick={onExport}
             disabled={exporting}
             size="sm"
             className="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold flex-shrink-0"

@@ -404,7 +404,7 @@ export default function ResultadosPage({ userPermissions }) {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">🏆 Resultados das Etapas</h1>
           <p className="text-gray-600">Registrar e gerenciar resultados</p>
         </div>
-        <div className="flex flex-wrap gap-2 w-full md:w-auto">
+        <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:flex-wrap md:w-auto [&>button]:min-w-0 [&>button]:whitespace-normal [&>button]:h-auto [&>button]:py-2 [&>[role=combobox]]:col-span-2 [&>[role=combobox]]:w-full sm:[&>[role=combobox]]:w-auto">
           <CampeonatoSelector campeonatos={campeonatos} value={campeonatoId} onChange={(v) => { setCampeonatoId(v); setFiltroEtapa("all"); }} />
           {canCreate && campeonatoId && <Button variant="outline" onClick={()=>setShowDocument(v=>!v)}>Importar imagem / PDF</Button>}
           {canEdit && filtroEtapa!=='all' && <Button variant="destructive" onClick={()=>{setDeleteStage(filtroEtapa);setStageError('');}}>Excluir resultados da etapa</Button>}
@@ -416,7 +416,7 @@ export default function ResultadosPage({ userPermissions }) {
               className="border-green-600 text-green-700 hover:bg-green-50 font-bold"
             >
               <Download className="w-4 h-4 sm:mr-1" />
-              <span className="hidden sm:inline">Excel</span>
+              <span className="inline">Excel</span>
             </Button>
           )}
           {campeonatoId && (
@@ -427,7 +427,7 @@ export default function ResultadosPage({ userPermissions }) {
               className="border-orange-500 text-orange-700 hover:bg-orange-50 font-bold"
             >
               <FileText className="w-4 h-4 sm:mr-1" />
-              <span className="hidden sm:inline">PDF Etapa</span>
+              <span className="inline">PDF Etapa</span>
             </Button>
           )}
           {canCreate && campeonatoId && (
@@ -438,7 +438,7 @@ export default function ResultadosPage({ userPermissions }) {
               className="border-blue-600 text-blue-700 hover:bg-blue-50 font-bold"
             >
               <Upload className="w-4 h-4 sm:mr-1" />
-              <span className="hidden sm:inline">Importar CSV</span>
+              <span className="inline">Importar CSV</span>
             </Button>
           )}
           {canCreate && campeonatoId && allResultados.length > 0 && (
@@ -451,17 +451,17 @@ export default function ResultadosPage({ userPermissions }) {
               title="Recalcular pontos, penalidades e totalizadores de todos os resultados visíveis"
             >
               <RefreshCw className={`w-4 h-4 sm:mr-1 ${recalcEtapaLoading ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">{recalcEtapaLoading ? "Recalculando..." : `Recalcular ${filtroEtapa !== "all" ? "Etapa" : "Tudo"}`}</span>
+              <span className="inline">{recalcEtapaLoading ? "Recalculando..." : `Recalcular ${filtroEtapa !== "all" ? "Etapa" : "Tudo"}`}</span>
             </Button>
           )}
           {canCreate && campeonatoId && !etapaAtualFinalizada && (
             <Button 
               size="sm"
               onClick={() => { setEditingResultado(null); setShowForm(true); setShowImportCSV(false); setShowPdfEtapa(false); }}
-              className="copa-gradient-gold hover:opacity-90 text-white shadow-lg"
+              className="copa-gradient-gold hover:opacity-90 text-slate-900 shadow-lg"
             >
               <Plus className="w-4 h-4 sm:mr-1" />
-              <span className="hidden sm:inline">Novo Resultado</span>
+              <span className="inline">Novo Resultado</span>
             </Button>
           )}
         </div>

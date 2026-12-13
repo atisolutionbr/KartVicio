@@ -8,7 +8,7 @@ export default function PwaViewport() {
       const installed = standalone.matches || window.navigator.standalone === true;
       if (installed) { try { localStorage.setItem('kartvicio:pwa-installed', '1'); } catch (_) {} }
       root.classList.toggle('pwa-installed', installed);
-      root.style.setProperty('--app-scale', '0.7');
+
       root.style.setProperty('--app-viewport-width', `${root.clientWidth || window.innerWidth}px`);
       root.style.setProperty('--app-viewport-height', `${window.innerHeight}px`);
     };
@@ -24,7 +24,7 @@ export default function PwaViewport() {
       window.removeEventListener('resize', syncViewport);
       window.removeEventListener('orientationchange', syncViewport);
       root.classList.remove('pwa-installed');
-      ['--app-scale', '--app-viewport-width', '--app-viewport-height'].forEach(name => root.style.removeProperty(name));
+      ['--app-viewport-width', '--app-viewport-height'].forEach(name => root.style.removeProperty(name));
     };
   }, []);
   return null;

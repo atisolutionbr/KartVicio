@@ -213,10 +213,10 @@ export default function PenalidadesPage({ userPermissions }) {
 
       <Card>
         <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 flex-wrap">
-            <Filter className="w-5 h-5 text-gray-500" />
+          <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 sm:flex sm:items-center sm:flex-wrap">
+            <Filter className="hidden sm:block w-5 h-5 text-gray-500" />
             <Select value={anoFiltro?.toString()} onValueChange={(v) => { setAnoFiltro(parseInt(v)); setFiltroEtapa("all"); }}>
-              <SelectTrigger className="w-28">
+              <SelectTrigger aria-label="Ano" className="w-full sm:w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -226,7 +226,7 @@ export default function PenalidadesPage({ userPermissions }) {
               </SelectContent>
             </Select>
             <Select value={filtroEtapa} onValueChange={setFiltroEtapa}>
-              <SelectTrigger className="w-full sm:w-48">
+              <SelectTrigger aria-label="Etapa" className="w-full sm:w-48">
                 <SelectValue placeholder="Filtrar por etapa" />
               </SelectTrigger>
               <SelectContent>

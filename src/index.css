@@ -117,13 +117,7 @@
     min-height: var(--app-layout-height);
   }
 
-  .app-page-content {
-    padding-bottom: calc(6rem / var(--app-scale) + env(safe-area-inset-bottom) / var(--app-scale));
-  }
 
-  @media (min-width: 768px) {
-    .app-page-content { padding-bottom: 1.5rem; }
-  }
 
   body {
     @apply bg-background text-foreground;
@@ -143,7 +137,7 @@
     touch-action: manipulation;
   }
 
-  /* Mantém alvos de toque de 44px reais, inclusive com escala de 70%. */
+  /* Mantém alvos de toque de 44px reais, em qualquer escala. */
   @media (max-width: 767px), (pointer: coarse) {
     button, [role="button"], summary, [data-sidebar="menu-button"], nav a {
       min-height: calc(44px / var(--app-scale));
@@ -165,10 +159,10 @@
 
 /* Escala instalada também cobre o standalone do iOS via PwaViewport. */
 @media (display-mode: standalone) {
-  :root { --app-scale: 0.7; }
+  :root { --app-scale: 0.8; }
 }
 
-html.pwa-installed { --app-scale: 0.7; }
+html.pwa-installed { --app-scale: 0.8; }
 
 /* Celular deitado (paisagem em telas baixas): força visualização expandida
    — tabelas completas em vez de cards, melhor aproveitamento da tela. */
@@ -180,5 +174,51 @@ html.pwa-installed { --app-scale: 0.7; }
 @media print {
   body { zoom: 1; width: 100%; min-height: auto; }
   #root, .app-shell, .app-main { min-height: auto; }
-  .app-page-content { padding-bottom: 0; }
+  .app-main .app-page-content { padding-bottom: 0 !important; }
+}
+/* Keep navigation and forms reachable with the keyboard open. */
+.app-main .app-page-content {
+  padding-bottom: calc((5rem + env(safe-area-inset-bottom)) / var(--app-scale));
+}
+@media (min-width: 768px) {
+  .app-main .app-page-content { padding-bottom: 1.5rem; }
+}
+.kv-dialog {
+  width: calc(var(--app-layout-width) - 2rem);
+  max-height: calc(var(--app-layout-height) - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 767px) {
+  .app-page-content :is(h1,h2,h3,h4) { overflow-wrap: anywhere; }
+  .app-page-content [role="tablist"] { max-width: 100%; height: auto; overflow-x: auto; justify-content: flex-start; }
+  .app-page-content [role="tab"] { flex-shrink: 0; white-space: normal; }
+  .app-page-content [role="combobox"] { max-width: 100%; min-width: 0; }
+  .app-page-content [role="combobox"] > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kv-dialog { padding: 1.25rem; border-radius: 1rem; }
+  .kv-dialog h2 { padding-inline: 2.5rem; overflow-wrap: anywhere; }
+}
+.login-track {
+  min-height: var(--app-layout-height);
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 35%, #22446a, #0a192d 65%, #061122);
+}
+.login-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('/media/kartvicio-logo.png') center / min(95%, 75rem) auto no-repeat;
+  mask-image: radial-gradient(ellipse closest-side, black 70%, transparent 100%);
+  mix-blend-mode: luminosity;
+  opacity: .09;
+  pointer-events: none;
+}
+.login-stripe {
+  background: repeating-conic-gradient(#fff3 0 25%, transparent 0 50%) 0 0 / 24px 24px, #0b1c32;
+  border-bottom: 5px solid #fbbf24;
+}
+@media (max-height: 570px) {
+  .login-track .login-logo { width: 5rem; height: 5rem; }
+  .login-track form { gap: .8rem; padding-block: 1rem; }
 }

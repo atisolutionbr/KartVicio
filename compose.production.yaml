@@ -1,6 +1,13 @@
 name: kartvicio-platform
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+    compress: "true"
 services:
   db:
+    logging: *bounded-logs
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -16,6 +23,7 @@ services:
       timeout: 5s
       retries: 20
   app:
+    logging: *bounded-logs
     build: .
     restart: unless-stopped
     depends_on:

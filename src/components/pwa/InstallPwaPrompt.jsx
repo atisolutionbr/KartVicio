@@ -117,7 +117,7 @@ export default function InstallPwaPrompt() {
           <AlertDialogDescription className="text-center text-sm">
             {iosHint
               ? 'Toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início” para instalar o app.'
-              : 'Instale o aplicativo para acesso rápido e visualização em escala de 70%. É necessário estar conectado à internet para consultar e salvar os dados.'}
+              : 'Instale o aplicativo para acesso rápido e visualização em escala de 80%. É necessário estar conectado à internet para consultar e salvar os dados.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row justify-center gap-2 sm:justify-center">

@@ -89,8 +89,8 @@ export default function FinalizarEtapa({ etapas, resultados, campeonato, onEtapa
           {etapasComResultados.sort((a, b) => a.numero_etapa - b.numero_etapa).map(etapa => {
             const qtdResultados = resultados.filter(r => r.etapa_id === etapa.id).length;
             return (
-              <div key={etapa.id} className="flex items-center justify-between gap-3 p-2 rounded-lg bg-white border border-gray-100">
-                <div className="flex items-center gap-2">
+              <div key={etapa.id} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-white border border-gray-100">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   {etapa.finalizada
                     ? <Lock className="w-4 h-4 text-red-500 flex-shrink-0" />
                     : <Unlock className="w-4 h-4 text-green-500 flex-shrink-0" />
@@ -99,7 +99,7 @@ export default function FinalizarEtapa({ etapas, resultados, campeonato, onEtapa
                     <span className="text-sm font-semibold text-gray-800">
                       {etapa.numero_etapa}ª Etapa
                     </span>
-                    {etapa.local && <span className="text-xs text-gray-400 ml-1">· {etapa.local}</span>}
+                    {etapa.local && <span className="text-xs text-gray-500 ml-1 break-words">· {etapa.local}</span>}
                   </div>
                   <Badge className={`text-xs ${etapa.finalizada ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                     {etapa.finalizada ? "Fechada" : "Aberta"}
@@ -107,7 +107,7 @@ export default function FinalizarEtapa({ etapas, resultados, campeonato, onEtapa
                   <span className="text-xs text-gray-400">{qtdResultados} resultados</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {etapa.finalizada ? (
                     <>
                       <Button
