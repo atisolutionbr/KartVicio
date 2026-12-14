@@ -21,7 +21,6 @@ import {
 const LOGO_URL = "/media/621866bf89891ec2.jpg";
 import { Button } from "@/components/ui/button";
 import { User } from "@/entities/User";
-import { Usuario } from "@/entities/Usuario";
 import {
   Sidebar,
   SidebarContent,
@@ -38,6 +37,7 @@ import {
 "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import BottomNav from "@/components/BottomNav";
+import { InstallPwaButton } from "@/components/pwa/InstallPwaPrompt";
 import { useAuth } from '@/lib/AuthContext';
 import PageBoundary from '@/components/PageBoundary';
 
@@ -432,6 +432,7 @@ export default function Layout({ children, currentPageName }) {
           </SidebarContent>
 
           <SidebarFooter className="border-t border-blue-300/60 p-4">
+            <InstallPwaButton className="h-12 w-full bg-white/80 font-semibold text-blue-900" />
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center shadow-lg">

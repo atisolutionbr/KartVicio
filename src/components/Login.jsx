@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import { InstallPwaButton } from '@/components/pwa/InstallPwaPrompt';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 const messages={not_configured:'Este provedor ainda não foi ativado.',provider_unavailable:'Provedor indisponível. Tente novamente.',invalid:'Não foi possível validar o acesso. Tente novamente.',not_allowed:'Seu cadastro está inativo ou não possui acesso.',link_required:'Esta conta precisa ser vinculada ao seu cadastro antes do primeiro acesso.'};
 export default function Login({login,email,setEmail,password,setPassword,error,busy}) {
@@ -41,6 +42,7 @@ export default function Login({login,email,setEmail,password,setPassword,error,b
      {message&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{message}</p>}
      <button type="submit" disabled={busy} className="flex items-center justify-center gap-3 rounded-xl bg-amber-400 p-4 text-xl font-bold hover:bg-amber-300 disabled:opacity-60">{busy?'Entrando…':'Entrar'}<ArrowRight aria-hidden="true" size={22}/></button>
     </form>
+    <InstallPwaButton className="mx-auto mb-5 flex h-14 text-lg font-semibold text-blue-800" />
    </section>
   </main>
  );

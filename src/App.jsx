@@ -78,15 +78,16 @@ function App() {
   return (
     <>
       <PwaViewport />
-      <InstallPwaPrompt />
-    <AuthProvider>
-      <QueryClientProvider client={queryClientInstance}>
-        <Router>
-          <AuthenticatedApp />
-        </Router>
-        <Toaster />
-      </QueryClientProvider>
-    </AuthProvider>
+      <InstallPwaPrompt>
+        <AuthProvider>
+          <QueryClientProvider client={queryClientInstance}>
+            <Router>
+              <AuthenticatedApp />
+            </Router>
+            <Toaster />
+          </QueryClientProvider>
+        </AuthProvider>
+      </InstallPwaPrompt>
     </>
   )
 }
