@@ -1,5 +1,6 @@
 import assetMap from './assets-map.json';
 import {createPendingReads} from './pending-reads.mjs';
+import {trackWrite} from '../lib/pwaUpdates.js';
 const pendingReads=createPendingReads();
 function localAssets(value) {
  if(typeof value==='string')return assetMap[value] || value;
@@ -13,7 +14,7 @@ export async function request(url,data,method='POST') {
  const result=await r.json();if(!r.ok)throw Object.assign(new Error(result.message||'Erro na operação'),{status:r.status});return localAssets(result);
  };
  return method==='POST' && /^\/api\/entities\/[^/]+\/(list|filter|get|count|aggregate)$/.test(url)
-  ? pendingReads(JSON.stringify([url,data]),execute) : execute();
+  ? pendingReads(JSON.stringify([url,data]),execute) : method==='GET' ? execute() : trackWrite(execute);
 }
 const listeners=new Map();let stream;
 function subscribe(entity,callback){if(!listeners.has(entity))listeners.set(entity,new Set());listeners.get(entity).add(callback);
@@ -32,5 +33,5 @@ const entities=new Proxy({},{get:(_,entity)=>{
 const auth={me:()=>request('/api/auth/me',undefined,'GET'),login:()=>{window.location.href='/login';},redirectToLogin:()=>{window.location.href='/login';},
  logout:async()=>{await request('/api/auth/logout',{});window.location.href='/login';}};
 export const base44={entities,auth,integrations:{Core:{UploadPublicFile:async({file})=>{
- const form=new FormData();form.append('file',file);const r=await fetch('/api/upload',{method:'POST',body:form});const result=await r.json();if(!r.ok)throw new Error(result.message);return result;
+ const form=new FormData();form.append('file',file);const r=await trackWrite(()=>fetch('/api/upload',{method:'POST',body:form}));const result=await r.json();if(!r.ok)throw new Error(result.message);return result;
 }}},users:{inviteUser:email=>request('/api/users/invite',{email})}};
