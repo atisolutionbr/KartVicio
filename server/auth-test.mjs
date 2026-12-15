@@ -19,7 +19,14 @@ try {
  response=await fetch(base+'/api/auth/me',{headers});assert.equal(response.status,403);
  response=await fetch(base+'/api/auth/google/callback?state=invalid&code=invalid',{redirect:'manual'});assert.equal(response.status,302);assert.equal(response.headers.get('location'),'/login?auth_error=invalid');
  response=await fetch(base+'/api/auth/providers');assert.equal(response.status,200);const providers=await response.json();assert.equal(typeof providers.google,'boolean');assert.equal(typeof providers.microsoft,'boolean');
- response=await fetch(base+'/');assert((await response.text()).includes('href="/media/kartvicio-logo.png"'));
+ response=await fetch(base+'/');const html=await response.text();
+ assert(html.includes('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"'));
+ for(const path of ['/apple-touch-icon.png','/apple-touch-icon-precomposed.png','/favicon.ico','/favicon.png']){
+   const icon=await fetch(base+path);
+   assert.equal(icon.status,200);assert.match(icon.headers.get('content-type'),/^image\//);
+   const signature=Buffer.from(await icon.arrayBuffer()).subarray(0,4).toString('hex');
+   assert.equal(signature,path.endsWith('.ico')?'00000100':'89504e47');
+ }
  response=await fetch(base+'/media/kartvicio-logo.png');assert.equal(response.status,200);assert(response.headers.get('content-type').startsWith('image/'));
  console.log('OK: permissões, bloqueio de inativos, callback inválido, configuração dos provedores e favicon.');
 }finally{

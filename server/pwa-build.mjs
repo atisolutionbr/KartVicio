@@ -7,7 +7,13 @@ export function stampPwa(dir) {
   const read = name => readFileSync(join(dir, name), 'utf8');
   const write = (name, content) => writeFileSync(join(dir, name), content);
   const digest = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-  const versionIcon = path => path + '?v=' + digest(readFileSync(join(dir, path)));
+  // Launchers can drop query parameters. Give the PNG itself a versioned name.
+  const versionIcon = path => {
+    const source = join(dir, path);
+    const url = path.replace(/\.png$/, '-' + digest(readFileSync(source)) + '.png');
+    copyFileSync(source, join(dir, url));
+    return url;
+  };
 
   // Existing installations may still request the original, unversioned paths.
   const manifest = JSON.parse(read('manifest.json'));
@@ -18,7 +24,11 @@ export function stampPwa(dir) {
   }
   write('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
   const html = read('index.html').replace(/\/pwa\/kartvicio-\d+\.png/g, versionIcon);
-  const worker = read('sw.js');
+  const icons = [...new Set([
+    ...manifest.icons.map(icon => icon.src),
+    ...Array.from(html.matchAll(/<link rel="(?:apple-touch-icon|icon)"[^>]*href="([^"]+\.png)"/g), entry => entry[1]),
+  ])];
+  const worker = read('sw.js').replace('/* launcher-icons */', () => JSON.stringify(icons).slice(1, -1));
   const hash = createHash('sha256');
   hash.update(html).update(worker);
   for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })
